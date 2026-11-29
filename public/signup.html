@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c0c1b">
+  <title>Sign up — CosmoMirror</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="auth-body" data-auth-mode="signup">
+  <div class="auth-layout">
+    <aside class="auth-story">
+      <a href="/" class="small-brand">Cosmo<span>Mirror</span><span class="star-mark"> ✦</span></a>
+      <div class="auth-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="planet"><span>✦</span></div><span class="orbit-spark spark-a">✧</span><span class="orbit-spark spark-b">✦</span></div>
+      <div class="story-bottom"><div class="eyebrow">MAKE EVERY MOMENT COUNT</div><h2>Invite friends.<br><em>Share the screen.</em></h2><p>Create a room, send a code, and experience video together.</p></div>
+    </aside>
+    <main class="auth-main">
+      <div class="auth-top"><span>Already a member?</span> <a href="/login" id="switchLink">Log in <span aria-hidden="true">↗</span></a></div>
+      <div class="auth-content">
+        <div class="auth-label"><span class="auth-label-dot"></span> JOIN THE COSMOS</div>
+        <h1>Your room for <span>good times.</span></h1>
+        <p class="auth-intro">Create your free account and start watching together.</p>
+        <form id="authForm" class="auth-form">
+          <label for="name">Your name</label>
+          <input id="name" name="name" type="text" placeholder="What should we call you?" autocomplete="name" minlength="2" maxlength="40" required>
+          <label for="email">Email address</label>
+          <input id="email" name="email" type="email" placeholder="you@example.com" autocomplete="email" maxlength="254" required>
+          <label for="password">Create password</label>
+          <div class="password-field"><input id="password" name="password" type="password" placeholder="At least 8 characters" autocomplete="new-password" minlength="8" maxlength="128" required><button type="button" id="togglePassword" class="show-password" aria-label="Show password">Show</button></div>
+          <label for="confirmPassword">Confirm password</label>
+          <input id="confirmPassword" name="confirmPassword" type="password" placeholder="Re-enter password" autocomplete="new-password" minlength="8" maxlength="128" required>
+          <p id="authStatus" class="auth-status" role="status" aria-live="polite"></p>
+          <button type="submit" class="btn primary auth-submit" id="submitButton">Create free account <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="auth-bottom">Already have an account? <a href="/login" id="bottomSwitch">Log in</a></p>
+        <a class="auth-back" href="/">← Back to homepage</a>
+      </div>
+      <p class="auth-footer">✦ CosmoMirror · Watch moments together</p>
+    </main>
+  </div>
+  <script src="/auth.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CosmoMirror — watch together</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="hero">
+    <nav id="authNav" class="home-navigation" aria-label="Account">
+      <a href="/login" class="nav-link">Log in</a><a href="/signup" class="nav-link featured">Sign up</a>
+    </nav>
+    <div class="eyebrow">✦ Movie nights, no matter the distance</div>
+    <h1 class="wordmark">Cosmo<span>Mirror</span></h1>
+    <p class="lead">Watch videos together from different places. Make a room, share the link, and control playback in sync.</p>
+    <section class="card home-card" aria-label="Create or join a room">
+      <button id="create" class="btn primary full" type="button">✦ Start a room</button>
+      <div class="separator"><span>or join your friends</span></div>
+      <form id="joinForm" class="join-row">
+        <input id="code" maxlength="6" minlength="6" pattern="[A-Za-z0-9]{6}" placeholder="6-character room code" aria-label="Room code" autocomplete="off" required>
+        <button class="btn" type="submit">Join</button>
+      </form>
+      <p id="homeStatus" class="home-status" role="status" aria-live="polite"></p>
+    </section>
+    <p class="fine">For videos you own or have permission to share. Includes an offline demo; also supports direct HTTPS MP4, WebM and OGG video links.</p>
+  </main>
+  <script>
+    let signedIn = false;
+    const authNav = document.getElementById('authNav');
+    const logIn = (next = '/') => { location.href = '/login?next=' + encodeURIComponent(next); };
+    async function updateAccount() {
+      try {
+        const response = await fetch('/api/auth/me', { cache: 'no-store' });
+        const result = await response.json();
+        signedIn = result.authenticated;
+        if (signedIn) {
+          authNav.replaceChildren();
+          const name = document.createElement('span');
+          name.className = 'profile-label';
+          name.textContent = '✦ Hey, ' + result.user.name;
+          const logout = document.createElement('button');
+          logout.className = 'nav-logout';
+          logout.type = 'button';
+          logout.textContent = 'Log out';
+          logout.addEventListener('click', async () => {
+            await fetch('/api/auth/logout', { method: 'POST' });
+            location.reload();
+          });
+          authNav.append(name, logout);
+        }
+      } catch { homeStatus.textContent = 'Cannot reach the server. Run node server.js first.'; }
+    }
+    const createButton = document.getElementById('create');
+    const homeStatus = document.getElementById('homeStatus');
+    const codeInput = document.getElementById('code');
+
+    updateAccount();
+
+    if (new URLSearchParams(location.search).get('error') === 'room-not-found') {
+      homeStatus.textContent = 'That room does not exist (or has expired). Start a new room.';
+    }
+
+    createButton.addEventListener('click', async () => {
+      if (!signedIn) return logIn('/');
+      createButton.disabled = true;
+      homeStatus.textContent = 'Creating a room…';
+      try {
+        const response = await fetch('/api/rooms', { method: 'POST' });
+        if (response.status === 401) return logIn('/');
+        if (!response.ok) throw new Error('Server unavailable');
+        const room = await response.json();
+        location.href = room.link;
+      } catch {
+        homeStatus.textContent = 'Could not create a room. Check that the Node server is running.';
+        createButton.disabled = false;
+      }
+    });
+
+    document.getElementById('joinForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const code = codeInput.value.trim().toUpperCase();
+      if (!/^[A-Z0-9]{6}$/.test(code)) {
+        homeStatus.textContent = 'Enter a valid 6-character room code.';
+        return;
+      }
+      if (!signedIn) return logIn('/room/' + code);
+      try {
+        const response = await fetch('/api/rooms/' + code);
+        if (response.status === 401) return logIn('/room/' + code);
+        if (!response.ok) throw new Error('Server unavailable');
+        const room = await response.json();
+        if (!room.exists) {
+          homeStatus.textContent = 'Room not found. Check the code or create a new one.';
+          return;
+        }
+        location.href = '/room/' + code;
+      } catch {
+        homeStatus.textContent = 'Could not join. Check your connection to the server.';
+      }
+    });
+  </script>
+</body>
+</html>

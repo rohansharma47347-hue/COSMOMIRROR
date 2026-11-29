@@ -1,0 +1,13 @@
+{
+  "name": "cosmomirror-fixed",
+  "version": "2.0.0",
+  "private": true,
+  "description": "A dependency-free watch-together project with local login, signup and synchronized rooms",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
